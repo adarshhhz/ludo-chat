@@ -1,64 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b1026">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Ludo &amp; Chat</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="lobby" class="card">
-    <h1>Ludo <span>&amp; Chat</span></h1>
-    <p class="muted">Play with up to 4 friends and talk while you play.</p>
-    <label for="name">Your name</label>
-    <input id="name" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
-    <button id="create" class="primary">Create a room</button>
-    <div class="or">or join a friend</div>
-    <div class="row">
-      <input id="code" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters">
-      <button id="join">Join</button>
-    </div>
-    <p id="lobbyError" class="error" role="alert"></p>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main id="home" class="screen">
+    <nav class="glass bar">
+      <span class="logo"><span class="mark"><i></i><i></i><i></i><i></i></span> Ludo <em>&amp; Chat</em></span>
+      <span class="tools">
+        <button class="icon" data-toggle="mute" aria-label="Sound">🔊</button>
+        <button class="icon" data-toggle="theme" aria-label="Light or dark theme">🌙</button>
+        <button class="icon" data-open="settings" aria-label="Settings">⚙️</button>
+      </span>
+    </nav>
+
+    <section class="glass card profile">
+      <button id="avatarBtn" class="avatar big" data-open="settings" aria-label="Change avatar"></button>
+      <div>
+        <label for="name">Your name</label>
+        <input id="name" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+        <p id="netState" class="pill"></p>
+      </div>
+    </section>
+
+    <section class="glass card">
+      <button id="create" class="primary wide">✨ Create a room</button>
+      <p class="or">or join with a code</p>
+      <div class="row">
+        <input id="code" maxlength="6" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
+        <button id="join">Join</button>
+      </div>
+      <button id="shareSite" class="wide ghost">📨 Invite friends to Ludo &amp; Chat</button>
+      <p id="lobbyError" class="error" role="alert"></p>
+    </section>
+
+    <section class="glass card">
+      <h2>Your statistics</h2>
+      <dl id="stats" class="stats"></dl>
+      <h2>Recent games</h2>
+      <ul id="recent" class="recent"></ul>
+    </section>
   </main>
 
-  <div id="room" hidden>
-    <header>
-      <strong>Ludo &amp; Chat</strong>
-      <span>Room <b id="roomCode"></b></span>
-      <button id="invite">Copy invite link</button>
+  <div id="room" class="screen" hidden>
+    <header class="glass bar">
+      <span class="logo"><span class="mark"><i></i><i></i><i></i><i></i></span> <span class="wordmark">Ludo <em>&amp; Chat</em></span></span>
+      <span class="codechip">Room <b id="roomCode"></b></span>
+      <span class="tools">
+        <button class="icon" id="invite" aria-label="Copy invite link">🔗</button>
+        <button class="icon" data-open="settings" aria-label="Settings">⚙️</button>
+        <button class="icon" id="leave" aria-label="Leave room">🚪</button>
+      </span>
     </header>
-    <p id="banner" class="banner" hidden></p>
+    <p id="banner" class="glass banner" role="status" hidden></p>
+
     <div class="layout">
       <section class="play">
-        <ul id="players"></ul>
-        <div id="board" aria-label="Ludo board"></div>
-        <div class="controls">
-          <button id="dice" aria-label="Roll dice">🎲</button>
-          <p id="status" aria-live="polite"></p>
+        <ul id="players" aria-label="Players"></ul>
+        <div class="boardWrap"><div id="board" aria-label="Ludo board"></div></div>
+
+        <div id="waiting" class="glass dock waiting">
+          <div class="row between"><h2>Waiting room</h2><span id="count" class="pill"></span></div>
+          <ul id="seats"></ul>
+          <p id="waitText" class="muted"></p>
+          <div class="row wrap">
+            <button id="share">📤 Share invite</button>
+            <button id="copy">📋 Copy link</button>
+            <button id="ready">I'm ready</button>
+            <button id="addBot">🤖 Add computer</button>
+            <button id="start" class="primary">Start game</button>
+          </div>
         </div>
-        <div id="hostControls">
-          <button id="addBot">Add computer player</button>
-          <button id="start" class="primary">Start game</button>
-          <button id="again">Play again</button>
+
+        <div id="dock" class="glass dock controls" hidden>
+          <div id="dice"><button id="diceHit" aria-label="Roll dice"><span id="diceFlat">🎲</span></button></div>
+          <div class="info">
+            <p id="status" aria-live="polite"></p>
+            <p id="last" class="muted"></p>
+          </div>
+          <button id="roll" class="primary">Roll</button>
+          <button id="again" class="primary">Play again</button>
         </div>
       </section>
-      <aside class="chat">
-        <h2>Chat</h2>
-        <ol id="messages" aria-live="polite"></ol>
-        <div id="emojis">
-          <button type="button">😂</button><button type="button">😎</button><button type="button">😭</button>
-          <button type="button">🔥</button><button type="button">👏</button><button type="button">😡</button>
+
+      <aside id="chat" class="glass chat">
+        <div class="row between">
+          <h2>Chat <span id="unread" class="badge" hidden></span></h2>
+          <button id="compact" class="icon" aria-label="Compact chat">▾</button>
         </div>
+        <ol id="messages" aria-live="polite"></ol>
+        <div id="emojis"></div>
         <form id="chatForm" class="row">
-          <input id="chatInput" maxlength="300" placeholder="Type a message" autocomplete="off">
-          <button class="primary">Send</button>
+          <input id="chatInput" maxlength="300" placeholder="Message" autocomplete="off" aria-label="Message" enterkeyhint="send">
+          <button class="primary" aria-label="Send">➤</button>
         </form>
       </aside>
     </div>
   </div>
 
+  <dialog id="settings" class="glass">
+    <form method="dialog" class="row between"><h2>Settings</h2><button class="icon" aria-label="Close">✕</button></form>
+    <h3>Profile</h3>
+    <div id="avatars" role="radiogroup" aria-label="Avatar"></div>
+    <label class="opt">Username <input id="username" maxlength="16"></label>
+    <h3>Look</h3>
+    <label class="opt">Theme <select data-set="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <label class="opt">3D graphics <select data-set="graphics"><option value="low">Low (budget phones)</option><option value="medium">Medium</option><option value="high">High</option><option value="off">Off (flat board)</option></select></label>
+    <label class="opt">Animations <select data-set="animation"><option value="full">Full</option><option value="fast">Fast</option><option value="off">Off</option></select></label>
+    <label class="opt">Reduced motion <input type="checkbox" data-set="reducedMotion"></label>
+    <h3>Sound</h3>
+    <label class="opt">Master volume <input type="range" min="0" max="100" data-set="volume"></label>
+    <label class="opt">Mute all <input type="checkbox" data-set="mute"></label>
+    <label class="opt">Sound effects <input type="checkbox" data-set="sfx"></label>
+    <label class="opt">Music <input type="checkbox" data-set="music"></label>
+    <label class="opt">Vibration <input type="checkbox" data-set="vibration"></label>
+    <h3>Privacy</h3>
+    <label class="opt">Save game history on this device <input type="checkbox" data-set="history"></label>
+    <button id="wipe" class="wide">Clear my history and name</button>
+    <p class="muted small">Your name and chat go directly to the players in your room. Nothing is stored on a server.</p>
+    <button id="leave2" class="wide danger">Leave room</button>
+  </dialog>
+
+  <canvas id="confetti" hidden aria-hidden="true"></canvas>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
   <script src="game.js"></script>
+  <script src="fx.js"></script>
+  <script src="net.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
